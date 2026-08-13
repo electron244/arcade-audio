@@ -1,0 +1,110 @@
+.liked-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 26px;
+}
+
+.liked-art {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  background: var(--c-pink);
+  border: 3px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  color: var(--c-pink-deep);
+}
+
+.liked-info {
+  min-width: 200px;
+}
+
+.liked-label {
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--c-ink-soft);
+  text-transform: uppercase;
+}
+
+.liked-info h2 {
+  font-size: 22px;
+  margin: 4px 0 6px;
+}
+
+.liked-info p {
+  font-size: 18px;
+  color: var(--c-ink-soft);
+  margin: 0 0 12px;
+}
+
+.playlist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 620px) {
+  .playlist-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.playlist-create {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-style: dashed !important;
+  background: transparent;
+  color: var(--c-ink-soft);
+  font-size: 17px;
+  box-shadow: none !important;
+}
+
+.playlist-create-icon {
+  font-size: 30px;
+}
+
+.playlist-card {
+  aspect-ratio: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  color: #fff;
+  position: relative;
+}
+
+.playlist-card-inner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--c-ink);
+  border: 3px solid var(--c-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.playlist-name {
+  font-size: 18px;
+  font-family: var(--font-body);
+}
+
+.playlist-count {
+  font-size: 14px;
+  opacity: 0.85;
+}

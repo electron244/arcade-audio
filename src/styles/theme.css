@@ -1,0 +1,168 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+:root {
+  /* --- palette (Minecraft-crafting-table / arcade cartridge) --- */
+  --c-bg: #f3ecd6;
+  --c-bg-panel: #ece1c4;
+  --c-ink: #241f16;
+  --c-ink-soft: #5c5138;
+  --c-green-dark: #24430f;
+  --c-green: #3d6b1a;
+  --c-green-bright: #7cb342;
+  --c-green-glow: #a4d65e;
+  --c-pink: #f3b8a0;
+  --c-pink-deep: #e08a6b;
+  --c-slate: #565f66;
+  --c-stone: #a9a196;
+  --c-border: #201c12;
+
+  --shadow-sm: 3px 3px 0 var(--c-border);
+  --shadow-md: 4px 4px 0 var(--c-border);
+  --shadow-lg: 6px 6px 0 var(--c-border);
+
+  --font-display: "Press Start 2P", monospace;
+  --font-body: "VT323", monospace;
+
+  --nav-h: 64px;
+  --player-h: 84px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--c-bg);
+  background-image:
+    linear-gradient(rgba(36, 31, 22, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 31, 22, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  font-size: 20px;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+}
+
+h1, h2, h3, .pixel-font {
+  font-family: var(--font-display);
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-body);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
+::selection {
+  background: var(--c-green-bright);
+  color: var(--c-ink);
+}
+
+/* --- reusable pixel-panel primitives --- */
+.pixel-panel {
+  background: var(--c-bg-panel);
+  border: 3px solid var(--c-border);
+  box-shadow: var(--shadow-md);
+}
+
+.pixel-btn {
+  background: var(--c-green-bright);
+  border: 3px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+  color: var(--c-ink);
+  padding: 10px 18px;
+  font-size: 18px;
+  transition: transform 0.06s ease;
+}
+
+.pixel-btn:hover {
+  filter: brightness(1.06);
+}
+
+.pixel-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--c-border);
+}
+
+.pixel-btn.ghost {
+  background: var(--c-bg-panel);
+}
+
+.pixel-icon-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-bg-panel);
+  border: 3px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.pixel-icon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.pixel-icon-btn.active {
+  background: var(--c-green-bright);
+}
+
+.scanline-corner {
+  position: relative;
+}
+
+/* segmented / dashed progress bar, arcade-cartridge style */
+.pixel-progress {
+  --pct: 0%;
+  height: 14px;
+  border: 3px solid var(--c-border);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--c-bg-panel) 0 6px,
+      var(--c-border) 6px 8px
+    );
+  position: relative;
+  cursor: pointer;
+}
+
+.pixel-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--pct);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--c-green-bright) 0 6px,
+    var(--c-green-dark) 6px 8px
+  );
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

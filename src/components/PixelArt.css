@@ -1,0 +1,21 @@
+.pixel-art {
+  border: 3px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pixel-art-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+.pixel-art .cell {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.pixel-art .cell.bright {
+  background: rgba(255, 255, 255, 0.16);
+}
