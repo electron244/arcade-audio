@@ -1,111 +1,100 @@
+import { useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { usePlayer } from "../context/PlayerContext";
-import PixelArt from "./PixelArt";
-import { formatTime } from "../utils/formatTime";
+import { useUI } from "../context/UIContext";
+import TrackArt from "./TrackArt";
+import LikeButton from "./LikeButton";
+import SeekBar from "./SeekBar";
+import Icon from "./Icon";
+import { SOURCE_NAMES } from "../data/catalog";
+import { RepeatButton, ShuffleButton } from "./ModeButtons";
 import "./NowPlayingSheet.css";
 
 export default function NowPlayingSheet() {
-  const {
-    current,
-    isPlaying,
-    elapsed,
-    liked,
-    shuffle,
-    repeat,
-    sheetOpen,
-    setSheetOpen,
-    togglePlay,
-    goNext,
-    goPrev,
-    seek,
-    toggleLike,
-    setShuffle,
-    setRepeat,
-  } = usePlayer();
+  const { sheetOpen } = useUI();
+  return <AnimatePresence>{sheetOpen && <Sheet />}</AnimatePresence>;
+}
 
-  if (!sheetOpen) return null;
+function Sheet() {
+  const { current, isPlaying, togglePlay, goNext, goPrev } = usePlayer();
+  const { setSheetOpen, openSongMenu } = useUI();
+  const closeRef = useRef(null);
 
-  const pct = current.duration ? (elapsed / current.duration) * 100 : 0;
-
-  function handleSeek(e) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = (e.clientX - rect.left) / rect.width;
-    seek(Math.min(1, Math.max(0, ratio)));
-  }
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
+    function onKey(e) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) setSheetOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, [setSheetOpen]);
 
   return (
-    <div className="now-playing-sheet">
+    <motion.div
+      className="now-playing-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Now playing"
+      initial={{ y: "100%" }}
+      animate={{ y: 0 }}
+      exit={{ y: "100%" }}
+      transition={{ type: "tween", duration: 0.26, ease: "easeOut" }}
+    >
       <header className="sheet-header">
-        <button className="pixel-icon-btn" onClick={() => setSheetOpen(false)} aria-label="Close">
-          ⌄
+        <button ref={closeRef} type="button" className="pixel-icon-btn" onClick={() => setSheetOpen(false)} aria-label="Close">
+          <span className="sheet-chevron">▼</span>
         </button>
         <span className="sheet-title pixel-font">Now Playing</span>
-        <button className="pixel-icon-btn" aria-label="More options">
+        <button type="button" className="pixel-icon-btn" onClick={() => openSongMenu(current)} disabled={!current.id} aria-label="More options">
           •••
         </button>
       </header>
 
       <div className="sheet-art-wrap">
-        <PixelArt color={current.color} size={260} seed={current.id} />
+        <TrackArt song={current} size="100%" />
       </div>
 
       <div className="sheet-meta">
         <h2>{current.title}</h2>
         <p>{current.artist}</p>
+        {current.preview && (
+          <p className="sheet-note">
+            30-second preview
+            {current.link && (
+              <>
+                {" · "}
+                <a href={current.link} target="_blank" rel="noreferrer">
+                  Full song on {SOURCE_NAMES[current.source]} ↗
+                </a>
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       <div className="sheet-progress">
-        <div
-          className="pixel-progress"
-          style={{ "--pct": `${pct}%` }}
-          onClick={handleSeek}
-          role="slider"
-          aria-label="Seek"
-          aria-valuenow={Math.round(pct)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        />
-        <div className="sheet-times">
-          <span>{formatTime(elapsed)}</span>
-          <span>{formatTime(current.duration)}</span>
-        </div>
+        <SeekBar timesClassName="sheet-times" />
       </div>
 
       <div className="sheet-controls">
-        <button
-          className={"pixel-icon-btn" + (shuffle ? " active" : "")}
-          onClick={() => setShuffle((s) => !s)}
-          aria-label="Shuffle"
-        >
-          🔀
+        <ShuffleButton />
+        <button type="button" className="pixel-icon-btn" onClick={goPrev} aria-label="Previous">
+          <Icon name="prev" />
         </button>
-        <button className="pixel-icon-btn" onClick={goPrev} aria-label="Previous">
-          ⏮
+        <button type="button" className="pixel-icon-btn sheet-play" onClick={togglePlay} disabled={!current.id} aria-label={isPlaying ? "Pause" : "Play"}>
+          <Icon name={isPlaying ? "pause" : "play"} scale={3} />
         </button>
-        <button
-          className="pixel-icon-btn sheet-play"
-          onClick={togglePlay}
-          aria-label={isPlaying ? "Pause" : "Play"}
-        >
-          {isPlaying ? "⏸" : "▶"}
+        <button type="button" className="pixel-icon-btn" onClick={goNext} aria-label="Next">
+          <Icon name="next" />
         </button>
-        <button className="pixel-icon-btn" onClick={goNext} aria-label="Next">
-          ⏭
-        </button>
-        <button
-          className={"pixel-icon-btn" + (repeat ? " active" : "")}
-          onClick={() => setRepeat((r) => !r)}
-          aria-label="Repeat"
-        >
-          🔁
-        </button>
+        <RepeatButton />
       </div>
 
-      <button
-        className={"pixel-btn sheet-like" + (liked.has(current.id) ? " active" : "")}
-        onClick={() => toggleLike(current.id)}
-      >
-        {liked.has(current.id) ? "♥ Liked" : "♡ Like this track"}
-      </button>
-    </div>
+      <LikeButton song={current} className="pixel-btn sheet-like" label />
+    </motion.div>
   );
 }

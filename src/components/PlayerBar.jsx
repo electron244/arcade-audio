@@ -1,103 +1,60 @@
 import { usePlayer } from "../context/PlayerContext";
-import PixelArt from "./PixelArt";
-import { formatTime } from "../utils/formatTime";
+import { useUI } from "../context/UIContext";
+import TrackArt from "./TrackArt";
+import LikeButton from "./LikeButton";
+import SeekBar from "./SeekBar";
+import ProgressBar from "./ProgressBar";
+import Icon from "./Icon";
+import { RepeatButton, ShuffleButton } from "./ModeButtons";
 import "./PlayerBar.css";
 
 export default function PlayerBar() {
-  const {
-    current,
-    isPlaying,
-    elapsed,
-    liked,
-    togglePlay,
-    goNext,
-    goPrev,
-    seek,
-    toggleLike,
-    setSheetOpen,
-    shuffle,
-    repeat,
-    setShuffle,
-    setRepeat,
-  } = usePlayer();
-
-  const pct = current.duration ? (elapsed / current.duration) * 100 : 0;
-
-  function handleSeek(e) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = (e.clientX - rect.left) / rect.width;
-    seek(Math.min(1, Math.max(0, ratio)));
-  }
+  const { current, isPlaying, buffering, togglePlay, goNext, goPrev, volume, muted, changeVolume, toggleMute } = usePlayer();
+  const { setSheetOpen } = useUI();
+  const silent = muted || volume === 0;
 
   return (
-    <div className="player-bar">
-      <button
-        className="player-bar-track"
-        onClick={() => setSheetOpen(true)}
-        aria-label="Open now playing"
-      >
-        <PixelArt color={current.color} size={48} seed={current.id} />
-        <div className="player-bar-meta">
-          <span className="player-bar-title">{current.title}</span>
-          <span className="player-bar-artist">{current.artist}</span>
-        </div>
-      </button>
-
-      <button
-        className={"pixel-icon-btn like-btn" + (liked.has(current.id) ? " active" : "")}
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleLike(current.id);
-        }}
-        aria-label="Like song"
-      >
-        {liked.has(current.id) ? "♥" : "♡"}
-      </button>
+    <section className="player-bar" aria-label="Player">
+      <div className="player-bar-left">
+        <button type="button" className="player-bar-track" onClick={() => setSheetOpen(true)} aria-label="Open now playing">
+          <TrackArt song={current} size={48} />
+          <span className="player-bar-meta">
+            <span className="player-bar-title">{current.title}</span>
+            <span className="player-bar-artist">{buffering && isPlaying ? "Loading…" : current.artist}</span>
+          </span>
+        </button>
+        <LikeButton song={current} className="pixel-icon-btn like-btn" />
+      </div>
 
       <div className="player-bar-controls">
         <div className="transport-row">
-          <button className="pixel-icon-btn transport-side" onClick={goPrev} aria-label="Previous">
-            ⏮
+          <button type="button" className="pixel-icon-btn transport-side" onClick={goPrev} aria-label="Previous">
+            <Icon name="prev" />
           </button>
-          <button className="pixel-icon-btn transport-main" onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"}>
-            {isPlaying ? "⏸" : "▶"}
+          <button
+            type="button"
+            className="pixel-icon-btn transport-main"
+            onClick={togglePlay}
+            disabled={!current.id}
+            aria-label={isPlaying ? "Pause" : "Play"}
+          >
+            <Icon name={isPlaying ? "pause" : "play"} />
           </button>
-          <button className="pixel-icon-btn transport-side" onClick={goNext} aria-label="Next">
-            ⏭
+          <button type="button" className="pixel-icon-btn transport-side" onClick={goNext} aria-label="Next">
+            <Icon name="next" />
           </button>
         </div>
-        <div className="progress-row">
-          <span className="time">{formatTime(elapsed)}</span>
-          <div
-            className="pixel-progress"
-            style={{ "--pct": `${pct}%` }}
-            onClick={handleSeek}
-            role="slider"
-            aria-label="Seek"
-            aria-valuenow={Math.round(pct)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          />
-          <span className="time">{formatTime(current.duration)}</span>
-        </div>
+        <SeekBar layout="inline" />
       </div>
 
       <div className="player-bar-extra">
-        <button
-          className={"pixel-icon-btn" + (shuffle ? " active" : "")}
-          onClick={() => setShuffle((s) => !s)}
-          aria-label="Shuffle"
-        >
-          🔀
+        <ShuffleButton />
+        <RepeatButton />
+        <button type="button" className="pixel-icon-btn volume-btn" onClick={toggleMute} aria-label={silent ? "Unmute" : "Mute"}>
+          <Icon name={silent ? "mute" : "volume"} />
         </button>
-        <button
-          className={"pixel-icon-btn" + (repeat ? " active" : "")}
-          onClick={() => setRepeat((r) => !r)}
-          aria-label="Repeat"
-        >
-          🔁
-        </button>
+        <ProgressBar className="volume-bar" value={silent ? 0 : volume} onChange={changeVolume} label="Volume" />
       </div>
-    </div>
+    </section>
   );
 }

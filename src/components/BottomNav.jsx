@@ -9,7 +9,7 @@ const links = [
 
 export default function BottomNav() {
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav" aria-label="Main">
       {links.map((l) => (
         <NavLink
           key={l.to}
@@ -17,7 +17,7 @@ export default function BottomNav() {
           end={l.end}
           className={({ isActive }) => "bottom-nav-link" + (isActive ? " active" : "")}
         >
-          <span className="bottom-nav-icon">{l.icon}</span>
+          <span className="bottom-nav-icon" aria-hidden="true">{l.icon}</span>
           <span>{l.label}</span>
         </NavLink>
       ))}

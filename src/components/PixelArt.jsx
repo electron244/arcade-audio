@@ -14,7 +14,7 @@ export default function PixelArt({ color = "#3d6b1a", size = 64, seed = 0 }) {
   return (
     <div
       className="pixel-art"
-      style={{ width: size, height: size, background: color }}
+      style={{ width: size, height: typeof size === "number" ? size : undefined, background: color }}
       aria-hidden="true"
     >
       <div className="pixel-art-grid" style={{ gridTemplateColumns: `repeat(${grid}, 1fr)` }}>

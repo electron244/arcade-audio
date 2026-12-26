@@ -4,6 +4,19 @@
   position: relative;
   flex-shrink: 0;
   overflow: hidden;
+  aspect-ratio: 1;
+}
+
+.track-art {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 3px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+  background: var(--c-stone);
+  flex-shrink: 0;
+  /* photos turn to noise when shrunk with "pixelated" */
+  image-rendering: auto;
 }
 
 .pixel-art-grid {

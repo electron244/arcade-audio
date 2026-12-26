@@ -1,4 +1,5 @@
 export function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
   const s = Math.max(0, Math.floor(seconds));
   const m = Math.floor(s / 60);
   const rem = s % 60;

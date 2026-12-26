@@ -4,6 +4,7 @@
   right: 0;
   bottom: 0;
   height: var(--nav-h);
+  padding-bottom: env(safe-area-inset-bottom);
   display: flex;
   background: var(--c-bg);
   border-top: 3px solid var(--c-border);
@@ -22,8 +23,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  font-size: 14px;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1;
   color: var(--c-ink-soft);
 }
 

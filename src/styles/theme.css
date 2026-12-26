@@ -1,4 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+/* Bundled with the app so the pixel look never depends on Google Fonts loading. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../assets/fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VT323";
+  src: url("../assets/fonts/vt323-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
 
 :root {
   /* --- palette (Minecraft-crafting-table / arcade cartridge) --- */
@@ -7,11 +18,13 @@
   --c-ink: #241f16;
   --c-ink-soft: #5c5138;
   --c-green-dark: #24430f;
+  --c-green-deep: #2f5216;
   --c-green: #3d6b1a;
   --c-green-bright: #7cb342;
   --c-green-glow: #a4d65e;
   --c-pink: #f3b8a0;
   --c-pink-deep: #e08a6b;
+  --c-pink-ink: #b4431c;
   --c-slate: #565f66;
   --c-stone: #a9a196;
   --c-border: #201c12;
@@ -23,8 +36,15 @@
   --font-display: "Press Start 2P", monospace;
   --font-body: "VT323", monospace;
 
-  --nav-h: 64px;
+  --nav-h: calc(64px + env(safe-area-inset-bottom));
   --player-h: 84px;
+}
+
+@media (min-width: 860px) {
+  :root {
+    --nav-h: 0px;
+    --player-h: 92px;
+  }
 }
 
 * {
@@ -66,6 +86,16 @@ button {
   font-family: var(--font-body);
   font-size: 20px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-green-bright);
+  outline-offset: 3px;
 }
 
 img {
@@ -91,6 +121,7 @@ img {
   color: var(--c-ink);
   padding: 10px 18px;
   font-size: 18px;
+  line-height: 1.1;
   transition: transform 0.06s ease;
 }
 
@@ -101,6 +132,15 @@ img {
 .pixel-btn:active {
   transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--c-border);
+}
+
+.pixel-btn:disabled,
+.pixel-icon-btn:disabled {
+  opacity: 0.55;
+}
+
+.pixel-btn.danger {
+  background: var(--c-pink-deep);
 }
 
 .pixel-btn.ghost {
@@ -116,6 +156,8 @@ img {
   background: var(--c-bg-panel);
   border: 3px solid var(--c-border);
   box-shadow: var(--shadow-sm);
+  color: var(--c-ink);
+  padding: 0;
   flex-shrink: 0;
 }
 
@@ -145,6 +187,14 @@ img {
     );
   position: relative;
   cursor: pointer;
+  touch-action: none;
+}
+
+/* bigger invisible area so the thin bar is easy to grab */
+.pixel-progress::after {
+  content: "";
+  position: absolute;
+  inset: -10px -3px;
 }
 
 .pixel-progress::before {
@@ -157,6 +207,39 @@ img {
     var(--c-green-bright) 0 6px,
     var(--c-green-dark) 6px 8px
   );
+}
+
+.results-list {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.empty-note {
+  color: var(--c-ink-soft);
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.empty-note p {
+  margin: 0 0 12px;
+}
+
+.loading-note::after {
+  content: "...";
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: loading-dots 1s steps(4) infinite;
+}
+
+@keyframes loading-dots {
+  to {
+    width: 3ch;
+  }
 }
 
 .visually-hidden {

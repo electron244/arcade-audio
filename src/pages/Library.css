@@ -22,36 +22,68 @@
 }
 
 .liked-info {
-  min-width: 200px;
+  flex: 1;
+  min-width: min(200px, 100%);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+
+.empty-note + .back-link {
+  margin-top: 16px;
+}
+
+.library-songs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 30px 0 14px;
+}
+
+.library-songs-head .section-title {
+  margin: 0;
 }
 
 .liked-label {
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 1px;
   color: var(--c-ink-soft);
   text-transform: uppercase;
 }
 
+.liked-info h1,
 .liked-info h2 {
-  font-size: 22px;
+  font-size: 18px;
   margin: 4px 0 6px;
+  overflow-wrap: anywhere;
 }
 
 .liked-info p {
-  font-size: 18px;
+  font-size: 20px;
+  line-height: 1.15;
   color: var(--c-ink-soft);
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 
 .playlist-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 @media (min-width: 620px) {
   .playlist-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -65,7 +97,7 @@
   border-style: dashed !important;
   background: transparent;
   color: var(--c-ink-soft);
-  font-size: 17px;
+  font-size: 19px;
   box-shadow: none !important;
 }
 
@@ -82,6 +114,7 @@
   gap: 4px;
   color: #fff;
   position: relative;
+  height: 100%;
 }
 
 .playlist-card-inner {
@@ -100,11 +133,14 @@
 }
 
 .playlist-name {
-  font-size: 18px;
+  font-size: 21px;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--font-body);
 }
 
 .playlist-count {
-  font-size: 14px;
+  font-size: 16px;
   opacity: 0.85;
 }

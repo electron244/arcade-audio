@@ -1,19 +1,40 @@
 .song-row {
-  display: grid;
-  grid-template-columns: 24px 40px 1fr auto auto;
+  display: flex;
   align-items: center;
-  gap: 12px;
   width: 100%;
-  padding: 8px 10px;
-  background: none;
   border: 3px solid transparent;
-  text-align: left;
-  font-family: var(--font-body);
 }
 
-.song-row:hover {
-  border-color: var(--c-border);
-  background: var(--c-bg-panel);
+.song-row-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+}
+
+@media (max-width: 480px) {
+  .song-row-main {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 4px 8px 6px;
+  }
+  .song-row-index {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  .song-row:hover {
+    border-color: var(--c-border);
+    background: var(--c-bg);
+  }
 }
 
 .song-row.active {
@@ -22,9 +43,11 @@
   box-shadow: var(--shadow-sm);
 }
 
+.song-row.active .song-row-index,
 .song-row.active .song-row-title,
 .song-row.active .song-row-artist,
-.song-row.active .song-row-time {
+.song-row.active .song-row-time,
+.song-row.active .song-row-btn {
   color: #fff;
 }
 
@@ -41,14 +64,16 @@
 }
 
 .song-row-title {
-  font-size: 18px;
+  font-size: 20px;
+  line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .song-row-artist {
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 1.1;
   color: var(--c-ink-soft);
   white-space: nowrap;
   overflow: hidden;
@@ -56,15 +81,34 @@
 }
 
 .song-row-time {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--c-ink-soft);
 }
 
-.song-row-like {
-  font-size: 18px;
-  padding: 4px;
+.song-row-tag {
+  font-size: 14px;
+  line-height: 1;
+  padding: 3px 6px;
+  color: var(--c-ink);
+  background: var(--c-pink);
+  border: 2px solid var(--c-border);
+}
+
+.song-row-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--c-ink);
 }
 
 .song-row-like.active {
-  color: var(--c-pink-deep);
+  color: var(--c-pink-ink);
+}
+
+.song-row.active .song-row-like.active {
+  color: var(--c-pink);
 }

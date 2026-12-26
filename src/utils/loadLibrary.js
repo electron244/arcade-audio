@@ -1,4 +1,5 @@
 import jsmediatags from "jsmediatags/dist/jsmediatags.min.js";
+import { colorFor } from "./color";
 
 // import.meta.glob only works for files inside src/ — Vite doesn't scan public/.
 // eager + query "?url" gives us { "/src/assets/audio/foo.mp3": "/assets/foo-abc123.mp3" }
@@ -8,73 +9,124 @@ const audioFiles = import.meta.glob("/src/assets/audio/*.{mp3,wav,ogg,m4a,flac}"
   import: "default",
 });
 
-const PALETTE = ["#6a3fa0", "#e08a3c", "#4fa5c9", "#c94f7c", "#3f7fa0", "#8a4fc9", "#c9527f", "#2f5216", "#8a5a2f", "#5a5a5a"];
+const NO_TAG_BYTES = 512 * 1024; // how much to read when there is no ID3 header
+const MAX_TAG_BYTES = 6 * 1024 * 1024;
 
-function colorFor(seed) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % PALETTE.length;
-  return PALETTE[h];
+// The full list, available immediately. Names come from "Artist - Title.mp3";
+// cover art, exact tags and durations are filled in afterwards by hydrateLibrary().
+export const localSongs = Object.entries(audioFiles).map(([path, url]) => {
+  const filename = path.split("/").pop().replace(/\.[^.]+$/, "");
+  const dash = filename.indexOf(" - ");
+  return {
+    id: `local:${filename}`,
+    source: "local",
+    title: dash > 0 ? filename.slice(dash + 3) : filename,
+    artist: dash > 0 ? filename.slice(0, dash) : "Unknown Artist",
+    album: "",
+    duration: 0,
+    color: colorFor(filename),
+    cover: null,
+    src: url,
+  };
+});
+
+// Reads only the start of the file (where the tags and cover live) and then
+// drops the connection, instead of downloading every song in full.
+async function readFileStart(url) {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  let needed = null;
+
+  while (needed === null || total < needed) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+    if (needed === null && total >= 10) {
+      const head = new Uint8Array(await new Blob(chunks).slice(0, 10).arrayBuffer());
+      const isId3 = head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33;
+      const size = (head[6] << 21) | (head[7] << 14) | (head[8] << 7) | head[9];
+      needed = isId3 ? Math.min(size + 20, MAX_TAG_BYTES) : NO_TAG_BYTES;
+    }
+  }
+  reader.cancel().catch(() => {});
+  return new Blob(chunks);
 }
 
 function readTags(blob) {
   return new Promise((resolve) => {
-    jsmediatags.read(blob, {
-      onSuccess: ({ tags }) => resolve(tags),
-      onError: () => resolve(null),
-    });
+    try {
+      jsmediatags.read(blob, {
+        onSuccess: ({ tags }) => resolve(tags),
+        onError: () => resolve(null),
+      });
+    } catch {
+      resolve(null);
+    }
   });
 }
 
 function readDuration(url) {
   return new Promise((resolve) => {
     const audio = new Audio();
-    audio.addEventListener("loadedmetadata", () => resolve(audio.duration || 0));
-    audio.addEventListener("error", () => resolve(0));
+    const finish = (value) => {
+      clearTimeout(timer);
+      audio.removeAttribute("src");
+      audio.load();
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(0), 15000);
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => finish(Number.isFinite(audio.duration) ? Math.round(audio.duration) : 0);
+    audio.onerror = () => finish(0);
     audio.src = url;
   });
 }
 
-function tagPicture(tags) {
+function coverUrl(tags) {
   const pic = tags?.picture;
-  if (!pic) return null;
-  const bytes = new Uint8Array(pic.data);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return `data:${pic.format};base64,${btoa(binary)}`;
+  if (!pic?.data?.length) return null;
+  const type = pic.format?.includes("/") ? pic.format : "image/jpeg";
+  return URL.createObjectURL(new Blob([new Uint8Array(pic.data)], { type }));
 }
 
-// Reads every file once and returns a ready-to-use songs[] array.
-export async function loadLibrary() {
-  const entries = Object.entries(audioFiles); // [path, url][]
+async function readDetails(song) {
+  const [tags, duration] = await Promise.all([
+    readFileStart(song.src).then(readTags).catch(() => null),
+    readDuration(song.src),
+  ]);
+  return {
+    title: tags?.title?.trim() || song.title,
+    // ID3 joins several artists with "/" — show them the way people write them.
+    artist: tags?.artist?.trim().replace(/\/(?!DC\b)/g, ", ") || song.artist,
+    album: tags?.album?.trim() || "",
+    duration,
+    cover: coverUrl(tags),
+  };
+}
 
-  const songs = await Promise.all(
-    entries.map(async ([path, url], index) => {
-      const filename = path.split("/").pop().replace(/\.[^.]+$/, "");
+let hydration = null;
 
-      let blob = null;
-      try {
-        blob = await fetch(url).then((r) => r.blob());
-      } catch {
-        blob = null;
-      }
+// Fills in details a few songs at a time so playback is never starved of connections.
+export function hydrateLibrary(onDetails) {
+  hydration ??= new Map();
+  let cancelled = false;
+  const pending = [...localSongs];
 
-      const [tags, duration] = await Promise.all([
-        blob ? readTags(blob) : Promise.resolve(null),
-        readDuration(url),
-      ]);
+  async function worker() {
+    while (pending.length && !cancelled) {
+      const song = pending.shift();
+      if (!hydration.has(song.id)) hydration.set(song.id, readDetails(song));
+      const details = await hydration.get(song.id);
+      if (!cancelled) onDetails(song.id, details);
+    }
+  }
+  for (let i = 0; i < 3; i++) worker();
 
-      return {
-        id: index + 1,
-        title: tags?.title || filename,
-        artist: tags?.artist || "Unknown Artist",
-        album: tags?.album || "",
-        duration: Math.round(duration),
-        color: colorFor(filename),
-        cover: tagPicture(tags), // data URL from embedded artwork, or null
-        src: url,
-      };
-    })
-  );
-
-  return songs;
+  return () => {
+    cancelled = true;
+  };
 }
